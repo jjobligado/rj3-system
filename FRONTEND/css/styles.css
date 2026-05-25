@@ -378,6 +378,7 @@ footer {
         flex-direction: column !important;
         height: auto !important;
         overflow: visible !important;
+        padding-bottom: 80px !important; /* Clearance for fixed bottom bar */
     }
 
     .toolbar, .roi-sidebar {
@@ -389,14 +390,15 @@ footer {
     }
 
     .canvas-area {
-        height: 500px !important;
+        height: auto !important; /* Allow it to hug the photo */
         width: 100% !important;
-        min-height: 400px !important;
+        min-height: 300px !important;
+        padding: 2rem 0 !important;
     }
 
     .canvas-controls {
-        bottom: 15px !important;
-        transform: translateX(-50%) scale(0.9) !important;
+        bottom: 10px !important; /* Sit just below/on the photo */
+        transform: translateX(-50%) scale(0.85) !important;
     }
 
     .bottom-bar {

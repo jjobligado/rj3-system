@@ -15,7 +15,8 @@
         main {
             padding: 0;
             gap: 0;
-            height: calc(100vh - 90px);
+            height: calc(100vh - 120px); /* 60px Header + 60px Bottom Bar */
+            flex: none !important; /* Stop it from filling the whole screen */
         }
 
         .toolbar {
