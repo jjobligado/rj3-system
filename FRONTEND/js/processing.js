@@ -103,13 +103,38 @@ function setProgress(pct) {
 
 // ──────── Abort ──────────────────────────────────────────────
 let currentRequestId = null;
+let isPaused = false;
 
-abortBtn.addEventListener('click', () => {
+abortBtn.addEventListener('click', async () => {
+    isPaused = true;
     abortModal.classList.add('show');
+    // Signal backend to pause
+    if (currentRequestId) {
+        try {
+            await fetch(`${API_BASE}/api/v1/pause`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ request_id: currentRequestId })
+            });
+        } catch (err) { console.warn('Pause failed:', err); }
+    }
 });
-cancelAbort.addEventListener('click', () => {
+
+cancelAbort.addEventListener('click', async () => {
+    isPaused = false;
     abortModal.classList.remove('show');
+    // Signal backend to resume
+    if (currentRequestId) {
+        try {
+            await fetch(`${API_BASE}/api/v1/resume`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ request_id: currentRequestId })
+            });
+        } catch (err) { console.warn('Resume failed:', err); }
+    }
 });
+
 confirmAbort.addEventListener('click', async (e) => {
     e.preventDefault();
     if (currentRequestId) {

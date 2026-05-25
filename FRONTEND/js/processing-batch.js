@@ -93,11 +93,39 @@ const STAGE_TO_STEP = {
 
 // ──────── State ──────────────────────────────────────────────
 let isAborted = false;
+let isPaused = false;
 let currentRequestId = null;
 
 // ──────── Abort Handling ─────────────────────────────────────
-abortBatchBtn.addEventListener('click', () => abortModal.classList.add('show'));
-cancelAbortBatch.addEventListener('click', () => abortModal.classList.remove('show'));
+abortBatchBtn.addEventListener('click', async () => {
+    isPaused = true;
+    abortModal.classList.add('show');
+    // Signal backend to pause
+    if (currentRequestId) {
+        try {
+            await fetch(`${API_BASE}/api/v1/pause`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ request_id: currentRequestId })
+            });
+        } catch (err) { console.warn('Pause failed:', err); }
+    }
+});
+
+cancelAbortBatch.addEventListener('click', async () => {
+    isPaused = false;
+    abortModal.classList.remove('show');
+    // Signal backend to resume
+    if (currentRequestId) {
+        try {
+            await fetch(`${API_BASE}/api/v1/resume`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ request_id: currentRequestId })
+            });
+        } catch (err) { console.warn('Resume failed:', err); }
+    }
+});
 confirmAbortBatch.addEventListener('click', async () => {
     isAborted = true;
     abortModal.classList.remove('show');
@@ -247,6 +275,11 @@ function addCompletedItem(filename, reduction) {
                 entry.status = 'completed';
                 entry.result_data = result;
                 addCompletedItem(entry.filename, result.summary?.size_reduction_percent || 0);
+                
+                // Only increment 'processed' on SUCCESS
+                processed++;
+                batch.processed = processed;
+                updateBatchProgress(processed, total);
             } else {
                 entry.status = 'error';
             }
@@ -256,9 +289,6 @@ function addCompletedItem(filename, reduction) {
             entry.result_data = { error: err.message };
         }
 
-        processed++;
-        batch.processed = processed;
-        updateBatchProgress(processed, total);
         await idbPut('batch_queue', SESSION_ID, batch);
     }
 

@@ -7,6 +7,8 @@ Pipelines:
 - /api/v1/compress-sse       : SSE-streaming pipeline (live progress)
 - /api/v1/settings           : Frontend settings (toggle availability)
 - /api/v1/abort              : Abort specific request processing
+- /api/v1/pause              : Pause specific request
+- /api/v1/resume             : Resume specific request
 - /api/v1/refine             : Feedback loop
 - /api/v1/dashboard          : Live server dashboard data
 
@@ -146,6 +148,11 @@ _thread_pool = ThreadPoolExecutor(
 _abort_registry: Dict[str, asyncio.Event] = {}
 _abort_lock = threading.Lock()
 
+# Per-request pause registry: dict[request_id → asyncio.Event]
+# Event is SET when running, CLEAR when paused.
+_pause_registry: Dict[str, asyncio.Event] = {}
+_pause_lock = threading.Lock()
+
 # Live tracking for dashboard
 _active_jobs: Dict[str, Dict[str, Any]] = {}
 _active_jobs_lock = threading.Lock()
@@ -159,25 +166,56 @@ _stats_lock = threading.Lock()
 
 
 def register_request(request_id: str) -> asyncio.Event:
-    """Register a new request for abort signaling."""
-    event = asyncio.Event()
+    """Register a new request for abort signaling and pause management."""
+    abort_event = asyncio.Event()
+    pause_event = asyncio.Event()
+    pause_event.set()  # Initialized as Running
     with _abort_lock:
-        _abort_registry[request_id] = event
-    return event
+        _abort_registry[request_id] = abort_event
+    with _pause_lock:
+        _pause_registry[request_id] = pause_event
+    return abort_event
 
 
 def unregister_request(request_id: str):
-    """Remove request from abort registry."""
+    """Remove request from registries."""
     with _abort_lock:
         _abort_registry.pop(request_id, None)
+    with _pause_lock:
+        _pause_registry.pop(request_id, None)
 
 
 def signal_abort(request_id: str) -> bool:
     """Signal abort for a specific request. Returns True if request was found."""
+    # Also resume if paused so it can immediately exit
+    resume_request(request_id)
     with _abort_lock:
         event = _abort_registry.get(request_id)
         if event:
+            logger.info(f"SIGNALLING ABORT for request_id: {request_id}")
             event.set()
+            return True
+    return False
+
+
+def pause_request(request_id: str) -> bool:
+    """Pause a specific request. Returns True if found."""
+    with _pause_lock:
+        event = _pause_registry.get(request_id)
+        if event:
+            logger.info(f"PAUSING request_id: {request_id}")
+            event.clear()  # clear() blocks wait()
+            return True
+    return False
+
+
+def resume_request(request_id: str) -> bool:
+    """Resume a specific request. Returns True if found."""
+    with _pause_lock:
+        event = _pause_registry.get(request_id)
+        if event:
+            logger.info(f"RESUMING request_id: {request_id}")
+            event.set()    # set() unblocks wait()
             return True
     return False
 
@@ -212,6 +250,10 @@ def track_job_stage(request_id: str, stage: str):
 def track_job_end(request_id: str, ssim: float = 0, reduction: float = 0, time_ms: float = 0, success: bool = True):
     """Mark job as complete, update stats if successful, remove from active."""
     with _active_jobs_lock:
+        if request_id not in _active_jobs and success:
+            # This job was already ended or aborted, ignore success call
+            logger.warning(f"STATS BYPASSED: request_id {request_id[:8]} not in active jobs (success={success})")
+            return
         _active_jobs.pop(request_id, None)
     
     if success:
@@ -220,6 +262,9 @@ def track_job_end(request_id: str, ssim: float = 0, reduction: float = 0, time_m
             _stats["total_time_ms"] += time_ms
             _stats["total_ssim"] += ssim
             _stats["total_reduction"] += reduction
+        logger.info(f"STATS UPDATED: +1 processed (total: {_stats['total_processed']})")
+    else:
+        logger.info(f"STATS SKIPPED: Job {request_id[:8]} was aborted or failed.")
 
 
 ###############################################################################
@@ -490,6 +535,36 @@ async def abort_processing(request: Request) -> Dict[str, str]:
         return {"status": "all_aborted"}
 
 
+@app.post("/api/v1/pause")
+async def pause_processing(request: Request) -> Dict[str, str]:
+    """Pause a specific request by request_id."""
+    try:
+        body = await request.json()
+        request_id = body.get("request_id")
+    except Exception:
+        return {"status": "invalid_request"}
+
+    if request_id:
+        found = pause_request(request_id)
+        return {"status": "paused" if found else "request_not_found", "request_id": request_id}
+    return {"status": "request_id_required"}
+
+
+@app.post("/api/v1/resume")
+async def resume_processing(request: Request) -> Dict[str, str]:
+    """Resume a specific request by request_id."""
+    try:
+        body = await request.json()
+        request_id = body.get("request_id")
+    except Exception:
+        return {"status": "invalid_request"}
+
+    if request_id:
+        found = resume_request(request_id)
+        return {"status": "resumed" if found else "request_not_found", "request_id": request_id}
+    return {"status": "request_id_required"}
+
+
 ###############################################################################
 # Dashboard Endpoint
 ###############################################################################
@@ -611,6 +686,15 @@ async def compress_sse(
         def check_abort():
             return abort_event.is_set()
 
+        async def check_pause():
+            """Wait if the request is currently paused."""
+            with _pause_lock:
+                event = _pause_registry.get(request_id)
+            if event:
+                if not event.is_set():
+                    logger.info(f"Pipeline WAITING (Paused) for request_id: {request_id}")
+                await event.wait()
+
         # Flags to guarantee cleanup in finally regardless of exit path
         _job_started = False
         _job_ended   = False
@@ -637,14 +721,15 @@ async def compress_sse(
                     yield send_event("error", {"detail": f"Input processing failed: {str(e)}"})
                     return
 
+                await check_pause()
+                if check_abort():
+                    yield send_event("error", {"detail": "Processing aborted"})
+                    return
+
                 # Resolve "source" format to the actual original format
                 if is_source_format and output_fmt is None:
                     fmt_map = {"jpeg": "jpeg", "jpg": "jpeg", "png": "png", "heic": "heic", "heif": "heic"}
                     output_fmt = fmt_map.get(original_format.lower(), "jpeg")
-
-                if check_abort():
-                    yield send_event("error", {"detail": "Processing aborted"})
-                    return
 
                 # ─── 1.5. IMAGEMAGICK QUALITY ESTIMATION ──────────────
                 track_job_stage(request_id, "quality_estimation")
@@ -660,6 +745,11 @@ async def compress_sse(
                 yield send_event("progress", {"stage": "input", "percentage": 15, "status_text": "INPUT COMPLETE"})
                 yield send_event("quality_estimated", {"estimated_quality": estimated_quality})
                 await asyncio.sleep(0.05)
+
+                await check_pause()
+                if check_abort():
+                    yield send_event("error", {"detail": "Processing aborted"})
+                    return
 
                 # ─── 2. DETECTION (15–50%) ─────────────────────────────
                 yield send_event("progress", {"stage": "detection", "percentage": 20, "status_text": "DETECTING ROI"})
@@ -755,6 +845,7 @@ async def compress_sse(
                         yield send_event("error", {"detail": f"Detection failed: {str(e)}"})
                         return
 
+                await check_pause()
                 if check_abort():
                     yield send_event("error", {"detail": "Processing aborted"})
                     return
@@ -810,6 +901,7 @@ async def compress_sse(
                         yield send_event("error", {"detail": f"Decision failed: {str(e)}"})
                         return
 
+                await check_pause()
                 if check_abort():
                     yield send_event("error", {"detail": "Processing aborted"})
                     return
@@ -852,6 +944,7 @@ async def compress_sse(
                     yield send_event("error", {"detail": f"Compression failed: {str(e)}"})
                     return
 
+                await check_pause()
                 if check_abort():
                     yield send_event("error", {"detail": "Processing aborted"})
                     return
