@@ -227,23 +227,45 @@ function renderSidebar() {
                     ${statusBadge}
                 </div>
             </div>
-            <button class="delete-result-btn" data-index="${idx}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem;padding:4px;opacity:0.5;" title="Remove">&times;</button>
+            <div style="display:flex; align-items:center; gap:2px;">
+                ${entry.status === 'completed' ? `
+                    <button class="download-individual-btn" data-index="${idx}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:6px;opacity:0.5;display:flex;align-items:center;" title="Download">
+                        <img src="assets/icons/download.svg" width="14" style="filter: brightness(0) saturate(100%) invert(70%) sepia(6%) saturate(614%) hue-rotate(113deg) brightness(87%) contrast(87%);">
+                    </button>
+                ` : ''}
+                <button class="delete-result-btn" data-index="${idx}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem;padding:4px;opacity:0.5;" title="Remove">&times;</button>
+            </div>
         `;
 
         item.addEventListener('click', (e) => {
             if (e.target.closest('.delete-result-btn')) return;
+            
+            // Select image for any click (including download button)
             if (entry.status === 'completed') selectImage(idx);
+
+            // If it was the download button, trigger download
+            if (e.target.closest('.download-individual-btn')) {
+                downloadImage(idx);
+            }
         });
 
         resultList.appendChild(item);
     });
 
-    // Attach delete handlers
+    // Attach handlers
     document.querySelectorAll('.delete-result-btn').forEach(btn => {
         btn.addEventListener('click', async (e) => {
             e.stopPropagation();
             const idx = parseInt(btn.dataset.index);
             await deleteResult(idx);
+        });
+    });
+
+    document.querySelectorAll('.download-individual-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = parseInt(btn.dataset.index);
+            downloadImage(idx);
         });
     });
 }
@@ -326,6 +348,9 @@ function selectImage(idx) {
     document.querySelectorAll('.result-item').forEach((el, i) => {
         el.classList.toggle('active', i === idx);
     });
+
+    // Update image counter to show current selection index (1-based) / total images
+    imageCount.textContent = idx + 1;
 }
 
 // ──────── Format Bytes ──────────────────────────────────────
@@ -442,8 +467,8 @@ function stopDrag() {
 }
 
 // ──────── Download Button ────────────────────────────────────
-downloadBtn.addEventListener('click', () => {
-    const entry = allResults[selectedIndex];
+function downloadImage(idx) {
+    const entry = allResults[idx];
     if (!entry || !entry.result_data?.images?.compressed_base64) return;
 
     const result = entry.result_data;
@@ -465,4 +490,24 @@ downloadBtn.addEventListener('click', () => {
     a.download = entry.filename.replace(/\.[^.]+$/, '') + '_compressed.' + ext;
     a.click();
     URL.revokeObjectURL(url);
-});
+}
+
+async function downloadAll() {
+    const completed = allResults.filter(r => r.status === 'completed');
+    if (completed.length === 0) return;
+
+    // Sequential download to avoid browser blocking multiple simultaneous downloads
+    for (let i = 0; i < allResults.length; i++) {
+        if (allResults[i].status === 'completed') {
+            downloadImage(i);
+            // Small delay to help browser handle multiple prompts
+            await new Promise(r => setTimeout(r, 300));
+        }
+    }
+}
+
+// Update CTA button text and functionality
+if (downloadBtn) {
+    downloadBtn.innerHTML = `<img src="assets/icons/download.svg" width="16"> Download All Images`;
+    downloadBtn.addEventListener('click', downloadAll);
+}
