@@ -1132,6 +1132,10 @@ class DevConfigGUI(tk.Tk):
         # Periodically refresh server status indicator
         self._refresh_server_status()
 
+        # ── Auto-start server if --run flag is passed ──
+        if "--run" in sys.argv:
+            self.after(1000, self._start_server)
+
     # ════════════════════════════════════════════════════════════════
     # Server Process Management
     # ════════════════════════════════════════════════════════════════

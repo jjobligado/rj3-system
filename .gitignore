@@ -1,0 +1,21 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+ENV/
+env/
+
+# Config / Temp files
+BACKEND/temp/
+BACKEND/backend/config/compression_config.yaml
+BACKEND/backend/config/decision_config.yaml
+BACKEND/backend/config/detection_config.yaml
+BACKEND/backend/config/frontend_config.yaml
+BACKEND/backend/config/system_config.yaml
+
+# OS generated files
+.DS_Store
+Thumbs.db
