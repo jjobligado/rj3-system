@@ -90,7 +90,7 @@
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 1.25rem;
+            padding: 1.25rem 2.5rem;
             display: flex;
             justify-content: space-between;
             flex-shrink: 0;

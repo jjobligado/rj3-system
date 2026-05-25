@@ -101,6 +101,8 @@ main {
     justify-content: center;
     padding: 0.75rem 1.5rem;
     border-radius: 8px;
+    font-family: inherit;
+    font-size: inherit;
     font-weight: 600;
     cursor: pointer;
     border: none;
@@ -342,15 +344,31 @@ footer {
         flex: none !important;
     }
 
+    /* Reflow Stage: Total moves below */
     .metrics-bar {
         flex-wrap: wrap !important;
         gap: 1rem !important;
         justify-content: center !important;
+        padding: 1.25rem !important;
     }
 
     .metric-item {
         flex: 1 1 120px !important;
-        text-align: center;
+        text-align: center !important;
+    }
+
+    .metric-item:last-child {
+        flex: 0 0 100% !important;
+        border-top: 1px solid var(--border);
+        padding-top: 0.75rem;
+        margin-top: 0.5rem;
+    }
+
+    /* Reflow Stage: 2+2+1 Grid */
+    @media (max-width: 650px) {
+        .metric-item:not(:last-child) {
+            flex: 0 0 calc(50% - 1rem) !important;
+        }
     }
 
     .result-list {
@@ -359,10 +377,12 @@ footer {
         overflow-y: hidden !important;
         white-space: nowrap !important;
         padding-bottom: 10px !important;
+        width: 100% !important;
     }
 
     .result-item {
-        flex: 0 0 280px !important;
+        flex: 0 0 100% !important;
+        max-width: none !important;
     }
 
     .corner-label {

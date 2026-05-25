@@ -227,13 +227,15 @@ function renderSidebar() {
                     ${statusBadge}
                 </div>
             </div>
-            <div style="display:flex; align-items:center; gap:2px;">
+            <div style="display:flex; align-items:center; gap:0;">
                 ${entry.status === 'completed' ? `
-                    <button class="download-individual-btn" data-index="${idx}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:6px;opacity:0.5;display:flex;align-items:center;" title="Download">
-                        <img src="assets/icons/download.svg" width="14" style="filter: brightness(0) saturate(100%) invert(70%) sepia(6%) saturate(614%) hue-rotate(113deg) brightness(87%) contrast(87%);">
+                    <button class="download-individual-btn" data-index="${idx}" style="background:none;border:none;color:var(--accent);cursor:pointer;padding:8px;opacity:0.8;display:flex;align-items:center;" title="Download">
+                        <img src="assets/icons/download.svg" width="16" style="filter: brightness(0) saturate(100%) invert(64%) sepia(91%) saturate(1915%) hue-rotate(97deg) brightness(113%) contrast(118%);">
                     </button>
                 ` : ''}
-                <button class="delete-result-btn" data-index="${idx}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem;padding:4px;opacity:0.5;" title="Remove">&times;</button>
+                <button class="delete-result-btn" data-index="${idx}" style="background:none;border:none;color:var(--danger);cursor:pointer;padding:8px;opacity:0.8;display:flex;align-items:center;" title="Remove">
+                    <img src="assets/icons/cancel.svg" width="16" style="filter: brightness(0) saturate(100%) invert(26%) sepia(89%) saturate(6184%) hue-rotate(352deg) brightness(101%) contrast(105%);">
+                </button>
             </div>
         `;
 
