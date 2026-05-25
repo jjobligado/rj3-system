@@ -121,6 +121,39 @@
         .modal-overlay.show {
             display: flex;
         }
+
+        @media (max-width: 600px) {
+            .process-center {
+                padding: 1rem;
+            }
+
+            .batch-count {
+                font-size: 1.25rem;
+            }
+
+            .current-image-card {
+                padding: 1rem;
+            }
+
+            .mini-progress {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .steps-mini {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .batch-actions {
+                flex-direction: column;
+            }
+
+            .batch-actions .btn {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>

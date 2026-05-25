@@ -342,6 +342,33 @@ function renderMask() {
     maskCtx.putImageData(imgData, 0, 0);
 }
 
+// ──────── Scale canvases to fit in view ─────────────────────
+function fitCanvasesToView() {
+    if (imageWidth === 0 || imageHeight === 0) return;
+
+    const areaRect = canvasArea.getBoundingClientRect();
+    // Allow slightly more margin on mobile to account for toolbars
+    const margin = areaRect.width < 600 ? 0.95 : 0.85;
+    const maxW = areaRect.width * margin;
+    const maxH = areaRect.height * margin;
+
+    const scale = Math.min(maxW / imageWidth, maxH / imageHeight, 1);
+    const displayW = imageWidth * scale;
+    const displayH = imageHeight * scale;
+
+    // imageCanvas: full resolution for crisp display
+    imageCanvas.style.width  = displayW + 'px';
+    imageCanvas.style.height = displayH + 'px';
+
+    // maskCanvas + drawCanvas: downscaled resolution for fast painting
+    [maskCanvas, drawCanvas].forEach(c => {
+        c.style.width  = displayW + 'px';
+        c.style.height = displayH + 'px';
+    });
+}
+
+window.addEventListener('resize', fitCanvasesToView);
+
 // ──────── Initialize from IDB ────────────────────────────────
 (async function init() {
     originalRequestId = sessionStorage.getItem('edit_mask_request_id');
@@ -394,28 +421,17 @@ function renderMask() {
         maskWidth  = Math.round(imageWidth  * maskDownscaleFactor);
         maskHeight = Math.round(imageHeight * maskDownscaleFactor);
 
-        // Scale canvases to fit in view while maintaining aspect ratio
-        const areaRect = canvasArea.getBoundingClientRect();
-        const maxW = areaRect.width * 0.85;
-        const maxH = areaRect.height * 0.85;
-        const scale = Math.min(maxW / imageWidth, maxH / imageHeight, 1);
-        const displayW = imageWidth * scale;
-        const displayH = imageHeight * scale;
-
         // imageCanvas: full resolution for crisp display
         imageCanvas.width  = imageWidth;
         imageCanvas.height = imageHeight;
-        imageCanvas.style.width  = displayW + 'px';
-        imageCanvas.style.height = displayH + 'px';
 
         // maskCanvas + drawCanvas: downscaled resolution for fast painting
-        // CSS display size stays the same so the overlay aligns with imageCanvas
         [maskCanvas, drawCanvas].forEach(c => {
             c.width  = maskWidth;
             c.height = maskHeight;
-            c.style.width  = displayW + 'px';
-            c.style.height = displayH + 'px';
         });
+
+        fitCanvasesToView();
 
         // Draw original image
         imageCtx.drawImage(img, 0, 0);

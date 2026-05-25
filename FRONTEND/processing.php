@@ -182,6 +182,47 @@
             text-align: center;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
         }
+
+        @media (max-width: 600px) {
+            .progress-circle {
+                width: 160px;
+                height: 160px;
+            }
+
+            .progress-ring {
+                width: 160px;
+                height: 160px;
+            }
+
+            .progress-ring circle {
+                r: 70;
+                cx: 80;
+                cy: 80;
+            }
+
+            .inner-text h1 {
+                font-size: 2rem;
+            }
+
+            .steps-container {
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .steps-container::before {
+                display: none;
+            }
+
+            .step {
+                width: 60px;
+            }
+
+            .step-icon {
+                width: 28px;
+                height: 28px;
+            }
+        }
     </style>
 </head>
 

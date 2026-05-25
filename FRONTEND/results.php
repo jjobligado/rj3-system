@@ -167,9 +167,9 @@
             justify-content: center;
         }
 
-        /* Corner labels - fixed position, don't zoom */
+        /* Corner labels - absolute position inside container */
         .corner-label {
-            position: fixed;
+            position: absolute;
             z-index: 10;
             background: rgba(0, 0, 0, 0.7);
             padding: 8px 12px;
@@ -179,17 +179,14 @@
         }
 
         .corner-label.left {
-            top: 155px;
-            /* Below header + toolbar */
-            left: calc(1.5rem + 20px);
-            /* main padding + offset */
+            top: 1rem;
+            left: 1rem;
             border: 1px solid #333;
         }
 
         .corner-label.right {
-            top: 155px;
-            right: calc(320px + 1.5rem + 1.5rem + 20px);
-            /* sidebar + gaps + offset */
+            top: 1rem;
+            right: 1rem;
             background: rgba(0, 20, 10, 0.8);
             border: 1px solid var(--accent-dim);
         }

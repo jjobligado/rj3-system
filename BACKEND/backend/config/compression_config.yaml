@@ -6,7 +6,7 @@ cleanup_interval_hours: 24
 preview_max_dimension: 1920
 ssim_multichannel: true
 ssim_data_range: 255
-ssim_algorithm: ssim
+ssim_algorithm: ms_ssim
 compression_quality_bounds:
   min: 1
   max: 100

@@ -315,7 +315,7 @@
                         <div class="live-dot" style="margin-right:4px;"></div>
                         LIVE PROCESSING
                     </h3>
-                    <div id="jobsContainer">
+                    <div id="jobsContainer" style="overflow-x: auto; width: 100%;">
                         <div class="no-jobs-msg">No active jobs</div>
                     </div>
                 </div>
