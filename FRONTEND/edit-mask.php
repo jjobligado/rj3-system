@@ -168,13 +168,15 @@
             <!-- Drawing Tools -->
             <div>
                 <h4 style="margin-bottom: 1rem;">Drawing Tools</h4>
-                <div class="tool-btn active" id="paintInBtn" data-tool="paint-in">
-                    <div class="color-box" style="background: #00ff66;"></div>
-                    <span>Paint-in (ROI)</span>
-                </div>
-                <div class="tool-btn" id="paintOutBtn" data-tool="paint-out">
-                    <div class="color-box" style="background: #ff0055;"></div>
-                    <span>Paint-out (RONI)</span>
+                <div class="tool-group">
+                    <div class="tool-btn active" id="paintInBtn" data-tool="paint-in">
+                        <div class="color-box" style="background: #00ff66;"></div>
+                        <span>Paint-in (ROI)</span>
+                    </div>
+                    <div class="tool-btn" id="paintOutBtn" data-tool="paint-out">
+                        <div class="color-box" style="background: #ff0055;"></div>
+                        <span>Paint-out (RONI)</span>
+                    </div>
                 </div>
             </div>
 

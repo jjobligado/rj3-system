@@ -187,9 +187,16 @@ function applyCanvasZoom() {
 
 // ──────── Brush Preview ──────────────────────────────────────
 function updateBrushPreview() {
-    const size = brushSize * canvasZoom;
-    brushPreview.style.width = size + 'px';
-    brushPreview.style.height = size + 'px';
+    // We need the ACTUAL screen width of the canvas to calculate the brush's visual size.
+    // drawCanvas.getBoundingClientRect() accounts for both CSS 'width' and 'transform: scale()'.
+    const rect = drawCanvas.getBoundingClientRect();
+    const screenToMaskRatio = rect.width / maskWidth;
+    
+    // The visual size must match how many screen pixels 'brushSize' mask pixels occupy.
+    const visualSize = brushSize * screenToMaskRatio;
+
+    brushPreview.style.width = visualSize + 'px';
+    brushPreview.style.height = visualSize + 'px';
     brushPreview.style.borderColor = currentTool === 'paint-in'
         ? 'rgba(0,255,102,0.7)' : 'rgba(255,0,85,0.7)';
 }

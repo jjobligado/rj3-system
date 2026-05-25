@@ -389,6 +389,18 @@ footer {
         overflow: visible !important;
     }
 
+    .tool-group {
+        display: flex !important;
+        gap: 0.75rem !important;
+        width: 100% !important;
+    }
+
+    .tool-group .tool-btn {
+        flex: 1 !important;
+        margin-bottom: 0 !important;
+        justify-content: center !important;
+    }
+
     .canvas-area {
         height: auto !important; /* Allow it to hug the photo */
         width: 100% !important;
