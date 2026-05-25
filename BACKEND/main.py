@@ -209,15 +209,17 @@ def track_job_stage(request_id: str, stage: str):
             _active_jobs[request_id]["stage"] = stage
 
 
-def track_job_end(request_id: str, ssim: float = 0, reduction: float = 0, time_ms: float = 0):
-    """Mark job as complete, update stats, remove from active."""
+def track_job_end(request_id: str, ssim: float = 0, reduction: float = 0, time_ms: float = 0, success: bool = True):
+    """Mark job as complete, update stats if successful, remove from active."""
     with _active_jobs_lock:
         _active_jobs.pop(request_id, None)
-    with _stats_lock:
-        _stats["total_processed"] += 1
-        _stats["total_time_ms"] += time_ms
-        _stats["total_ssim"] += ssim
-        _stats["total_reduction"] += reduction
+    
+    if success:
+        with _stats_lock:
+            _stats["total_processed"] += 1
+            _stats["total_time_ms"] += time_ms
+            _stats["total_ssim"] += ssim
+            _stats["total_reduction"] += reduction
 
 
 ###############################################################################
@@ -973,7 +975,7 @@ async def compress_sse(
             # Always remove job from active tracking — covers abort, OOM, or any
             # exception path that bypassed the happy-path track_job_end() call.
             if _job_started and not _job_ended:
-                track_job_end(request_id)  # stats: ssim=0, reduction=0, time_ms=0
+                track_job_end(request_id, success=False)
             unregister_request(request_id)
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")
