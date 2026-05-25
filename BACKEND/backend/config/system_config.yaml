@@ -1,0 +1,3 @@
+max_concurrent_workers: 2
+extra_thread_pool: 2
+rate_limit_max_requests: 30

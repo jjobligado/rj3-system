@@ -1,0 +1,429 @@
+{
+  "input": {
+    "InputModule": [
+      {
+        "algorithm": "InputModule",
+        "module_category": "input",
+        "resolution_label": "480p",
+        "width": 640,
+        "height": 480,
+        "pixels": 307200,
+        "peak_ram_bytes": 1849170,
+        "gpu_vram_bytes": 0,
+        "time_ms": 4.8918000002231565
+      },
+      {
+        "algorithm": "InputModule",
+        "module_category": "input",
+        "resolution_label": "720p",
+        "width": 1280,
+        "height": 720,
+        "pixels": 921600,
+        "peak_ram_bytes": 5539014,
+        "gpu_vram_bytes": 0,
+        "time_ms": 13.138499999513442
+      },
+      {
+        "algorithm": "InputModule",
+        "module_category": "input",
+        "resolution_label": "1080p",
+        "width": 1920,
+        "height": 1080,
+        "pixels": 2073600,
+        "peak_ram_bytes": 12457782,
+        "gpu_vram_bytes": 0,
+        "time_ms": 26.662299999770767
+      },
+      {
+        "algorithm": "InputModule",
+        "module_category": "input",
+        "resolution_label": "2K",
+        "width": 2560,
+        "height": 1440,
+        "pixels": 3686400,
+        "peak_ram_bytes": 22144463,
+        "gpu_vram_bytes": 0,
+        "time_ms": 75.3498000003674
+      },
+      {
+        "algorithm": "InputModule",
+        "module_category": "input",
+        "resolution_label": "4K",
+        "width": 3840,
+        "height": 2160,
+        "pixels": 8294400,
+        "peak_ram_bytes": 49822979,
+        "gpu_vram_bytes": 0,
+        "time_ms": 173.70590000064112
+      }
+    ]
+  },
+  "segmentation": {
+    "yolov11n": [
+      {
+        "algorithm": "yolov11n",
+        "module_category": "segmentation",
+        "resolution_label": "480p",
+        "width": 640,
+        "height": 480,
+        "pixels": 307200,
+        "peak_ram_bytes": 4680348,
+        "gpu_vram_bytes": 49775104,
+        "time_ms": 220.81770000022516
+      },
+      {
+        "algorithm": "yolov11n",
+        "module_category": "segmentation",
+        "resolution_label": "720p",
+        "width": 1280,
+        "height": 720,
+        "pixels": 921600,
+        "peak_ram_bytes": 14228046,
+        "gpu_vram_bytes": 49775104,
+        "time_ms": 349.6316000000661
+      },
+      {
+        "algorithm": "yolov11n",
+        "module_category": "segmentation",
+        "resolution_label": "1080p",
+        "width": 1920,
+        "height": 1080,
+        "pixels": 2073600,
+        "peak_ram_bytes": 31909604,
+        "gpu_vram_bytes": 49775104,
+        "time_ms": 365.4520999998567
+      },
+      {
+        "algorithm": "yolov11n",
+        "module_category": "segmentation",
+        "resolution_label": "2K",
+        "width": 2560,
+        "height": 1440,
+        "pixels": 3686400,
+        "peak_ram_bytes": 56692909,
+        "gpu_vram_bytes": 49775104,
+        "time_ms": 551.4545000005455
+      },
+      {
+        "algorithm": "yolov11n",
+        "module_category": "segmentation",
+        "resolution_label": "4K",
+        "width": 3840,
+        "height": 2160,
+        "pixels": 8294400,
+        "peak_ram_bytes": 127524987,
+        "gpu_vram_bytes": 49775104,
+        "time_ms": 855.3461999999854
+      }
+    ],
+    "yolov8n": [
+      {
+        "algorithm": "yolov8n",
+        "module_category": "segmentation",
+        "resolution_label": "480p",
+        "width": 640,
+        "height": 480,
+        "pixels": 307200,
+        "peak_ram_bytes": 4642728,
+        "gpu_vram_bytes": 48940544,
+        "time_ms": 179.78949999996985
+      },
+      {
+        "algorithm": "yolov8n",
+        "module_category": "segmentation",
+        "resolution_label": "720p",
+        "width": 1280,
+        "height": 720,
+        "pixels": 921600,
+        "peak_ram_bytes": 14191285,
+        "gpu_vram_bytes": 48940544,
+        "time_ms": 246.90559999999095
+      },
+      {
+        "algorithm": "yolov8n",
+        "module_category": "segmentation",
+        "resolution_label": "1080p",
+        "width": 1920,
+        "height": 1080,
+        "pixels": 2073600,
+        "peak_ram_bytes": 31864644,
+        "gpu_vram_bytes": 48940544,
+        "time_ms": 385.4177000002892
+      },
+      {
+        "algorithm": "yolov8n",
+        "module_category": "segmentation",
+        "resolution_label": "2K",
+        "width": 2560,
+        "height": 1440,
+        "pixels": 3686400,
+        "peak_ram_bytes": 56601080,
+        "gpu_vram_bytes": 48940544,
+        "time_ms": 455.75949999965815
+      },
+      {
+        "algorithm": "yolov8n",
+        "module_category": "segmentation",
+        "resolution_label": "4K",
+        "width": 3840,
+        "height": 2160,
+        "pixels": 8294400,
+        "peak_ram_bytes": 127345700,
+        "gpu_vram_bytes": 48940544,
+        "time_ms": 859.3005000002449
+      }
+    ]
+  },
+  "decision": {
+    "mlp": [
+      {
+        "algorithm": "mlp",
+        "module_category": "decision",
+        "resolution_label": "480p",
+        "width": 640,
+        "height": 480,
+        "pixels": 307200,
+        "peak_ram_bytes": 4326,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.746600000638864
+      },
+      {
+        "algorithm": "mlp",
+        "module_category": "decision",
+        "resolution_label": "720p",
+        "width": 1280,
+        "height": 720,
+        "pixels": 921600,
+        "peak_ram_bytes": 4230,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.6558999994012993
+      },
+      {
+        "algorithm": "mlp",
+        "module_category": "decision",
+        "resolution_label": "1080p",
+        "width": 1920,
+        "height": 1080,
+        "pixels": 2073600,
+        "peak_ram_bytes": 4150,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.7103999996616039
+      },
+      {
+        "algorithm": "mlp",
+        "module_category": "decision",
+        "resolution_label": "2K",
+        "width": 2560,
+        "height": 1440,
+        "pixels": 3686400,
+        "peak_ram_bytes": 4046,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.6199999997988925
+      },
+      {
+        "algorithm": "mlp",
+        "module_category": "decision",
+        "resolution_label": "4K",
+        "width": 3840,
+        "height": 2160,
+        "pixels": 8294400,
+        "peak_ram_bytes": 3966,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.8409000001847744
+      }
+    ],
+    "random_forest": [
+      {
+        "algorithm": "random_forest",
+        "module_category": "decision",
+        "resolution_label": "480p",
+        "width": 640,
+        "height": 480,
+        "pixels": 307200,
+        "peak_ram_bytes": 4278,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.6797999994887505
+      },
+      {
+        "algorithm": "random_forest",
+        "module_category": "decision",
+        "resolution_label": "720p",
+        "width": 1280,
+        "height": 720,
+        "pixels": 921600,
+        "peak_ram_bytes": 4190,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.7469000001947279
+      },
+      {
+        "algorithm": "random_forest",
+        "module_category": "decision",
+        "resolution_label": "1080p",
+        "width": 1920,
+        "height": 1080,
+        "pixels": 2073600,
+        "peak_ram_bytes": 4094,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.6344000003082328
+      },
+      {
+        "algorithm": "random_forest",
+        "module_category": "decision",
+        "resolution_label": "2K",
+        "width": 2560,
+        "height": 1440,
+        "pixels": 3686400,
+        "peak_ram_bytes": 4006,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.7452999998349696
+      },
+      {
+        "algorithm": "random_forest",
+        "module_category": "decision",
+        "resolution_label": "4K",
+        "width": 3840,
+        "height": 2160,
+        "pixels": 8294400,
+        "peak_ram_bytes": 3950,
+        "gpu_vram_bytes": 0,
+        "time_ms": 0.7699999996475526
+      }
+    ]
+  },
+  "ssim": {
+    "ssim": [
+      {
+        "algorithm": "ssim",
+        "module_category": "ssim",
+        "resolution_label": "480p",
+        "width": 640,
+        "height": 480,
+        "pixels": 307200,
+        "peak_ram_bytes": 12646419,
+        "gpu_vram_bytes": 17204736,
+        "time_ms": 63.32089999978052
+      },
+      {
+        "algorithm": "ssim",
+        "module_category": "ssim",
+        "resolution_label": "720p",
+        "width": 1280,
+        "height": 720,
+        "pixels": 921600,
+        "peak_ram_bytes": 38192136,
+        "gpu_vram_bytes": 51611136,
+        "time_ms": 161.38330000012502
+      },
+      {
+        "algorithm": "ssim",
+        "module_category": "ssim",
+        "resolution_label": "1080p",
+        "width": 1920,
+        "height": 1080,
+        "pixels": 2073600,
+        "peak_ram_bytes": 85864590,
+        "gpu_vram_bytes": 116123136,
+        "time_ms": 385.7856000004176
+      },
+      {
+        "algorithm": "ssim",
+        "module_category": "ssim",
+        "resolution_label": "2K",
+        "width": 2560,
+        "height": 1440,
+        "pixels": 3686400,
+        "peak_ram_bytes": 152631521,
+        "gpu_vram_bytes": 206439936,
+        "time_ms": 855.1118999994287
+      },
+      {
+        "algorithm": "ssim",
+        "module_category": "ssim",
+        "resolution_label": "4K",
+        "width": 3840,
+        "height": 2160,
+        "pixels": 8294400,
+        "peak_ram_bytes": 343402010,
+        "gpu_vram_bytes": 469763584,
+        "time_ms": 1912.3300000001109
+      }
+    ],
+    "ms_ssim": [
+      {
+        "algorithm": "ms_ssim",
+        "module_category": "ssim",
+        "resolution_label": "480p",
+        "width": 640,
+        "height": 480,
+        "pixels": 307200,
+        "peak_ram_bytes": 12646419,
+        "gpu_vram_bytes": 17204736,
+        "time_ms": 65.6751999995322
+      },
+      {
+        "algorithm": "ms_ssim",
+        "module_category": "ssim",
+        "resolution_label": "720p",
+        "width": 1280,
+        "height": 720,
+        "pixels": 921600,
+        "peak_ram_bytes": 38192136,
+        "gpu_vram_bytes": 51611136,
+        "time_ms": 181.00939999931143
+      },
+      {
+        "algorithm": "ms_ssim",
+        "module_category": "ssim",
+        "resolution_label": "1080p",
+        "width": 1920,
+        "height": 1080,
+        "pixels": 2073600,
+        "peak_ram_bytes": 85864590,
+        "gpu_vram_bytes": 116123136,
+        "time_ms": 391.2233000000924
+      },
+      {
+        "algorithm": "ms_ssim",
+        "module_category": "ssim",
+        "resolution_label": "2K",
+        "width": 2560,
+        "height": 1440,
+        "pixels": 3686400,
+        "peak_ram_bytes": 152631521,
+        "gpu_vram_bytes": 206439936,
+        "time_ms": 784.1413999994984
+      },
+      {
+        "algorithm": "ms_ssim",
+        "module_category": "ssim",
+        "resolution_label": "4K",
+        "width": 3840,
+        "height": 2160,
+        "pixels": 8294400,
+        "peak_ram_bytes": 343402010,
+        "gpu_vram_bytes": 469763584,
+        "time_ms": 1768.4386999999333
+      }
+    ]
+  },
+  "_best_combo": {
+    "segmentation": {
+      "best_ram_key": "yolov8n",
+      "best_ram_label": "YOLOv8n",
+      "best_time_key": "yolov11n",
+      "best_time_label": "YOLOv11n"
+    },
+    "decision": {
+      "best_ram_key": "random_forest",
+      "best_ram_label": "Random Forest",
+      "best_time_key": "random_forest",
+      "best_time_label": "Random Forest"
+    },
+    "ssim": {
+      "best_ram_key": "ssim",
+      "best_ram_label": "SSIM",
+      "best_time_key": "ssim",
+      "best_time_label": "SSIM"
+    }
+  }
+}

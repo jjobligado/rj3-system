@@ -1,0 +1,17 @@
+segmentation_algorithm: yolov11n
+model_path: models/yolov11n-seg.pt
+confidence_threshold: 0.25
+iou_threshold: 0.45
+enable_aiw_qs: false
+aiw_qs_min_size: 32
+aiw_qs_max_depth: 6
+aiw_qs_complexity_threshold: 0.3
+importance_weights:
+  person: 1.0
+  face: 1.0
+  car: 0.8
+  animal: 0.9
+  default: 0.7
+merge_overlapping_regions: true
+overlap_threshold: 0.5
+background_padding: 0

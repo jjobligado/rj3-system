@@ -1,0 +1,39 @@
+# Core Dependencies
+numpy>=1.21.0
+opencv-python>=4.5.0
+Pillow>=9.0.0
+pillow-heif>=0.10.0
+PyYAML>=6.0
+
+# Machine Learning
+scikit-image>=0.19.0
+scipy>=1.7.0
+ultralytics>=8.0.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Decision Models
+scikit-learn>=1.2.0
+joblib>=1.2.0
+
+# Web Framework (for API)
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+python-multipart>=0.0.6
+aiofiles>=23.0.0
+pydantic>=2.0.0
+
+# Utilities
+python-dateutil>=2.8.0
+tqdm>=4.65.0
+
+# Optional: HEIC support
+# pillow-heif requires libheif to be installed on system
+# See: https://github.com/bigcat88/pillow_heif
+
+# Development Dependencies (install with: pip install -r requirements.txt -r requirements-dev.txt)
+# pytest>=7.0.0
+# pytest-cov>=4.0.0
+# pytest-asyncio>=0.21.0
+# black>=23.0.0
+# flake8>=6.0.0

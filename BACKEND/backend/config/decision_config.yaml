@@ -1,0 +1,35 @@
+decision_algorithm: mlp
+mlp_model_path: models/decision_mlp.pth
+rf_model_path: models/decision_rf.joblib
+target_file_size_ratio: 0.5
+target_average_ssim: 0.85
+min_quality: 30
+max_quality: 95
+ssim_target_min: 0.9
+ssim_target_max: 0.95
+roi_quality_cap_offset: 10
+roni_quality_cap_offset: 20
+rf_n_estimators: 100
+rf_max_depth: 10
+rf_min_samples_split: 5
+codec_priority:
+- jpeg
+- png
+- heic
+enable_variable_quality: true
+codec_settings:
+  jpeg:
+    optimize: true
+    progressive: true
+    subsampling: '4:2:0'
+  png:
+    compression: 6
+    optimize: true
+  heic:
+    quality: 85
+    speed: 4
+ssim_weights:
+  high_importance: 0.9
+  medium_importance: 0.8
+  low_importance: 0.7
+  background: 0.6

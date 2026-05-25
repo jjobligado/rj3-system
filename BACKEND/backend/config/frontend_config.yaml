@@ -1,0 +1,7 @@
+live_analytics_enabled: true
+min_image_dimension: 32
+max_image_dimension: 8192
+max_file_size_mb: 50
+preview_max_dimension: 1920
+mask_downscale_enabled: true
+mask_downscale_factor: 0.25
