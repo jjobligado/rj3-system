@@ -562,46 +562,27 @@ async function setQualityDefaults() {
     // Default system values
     let roiDefault = 90;
     let roniDefault = 70;
-    let isManual = false;
 
-    // 1. Try to load from resultData (previous run of THIS image)
+    // Load the quality values CURRENTLY applied to this image
     if (resultData && resultData.summary) {
         if (resultData.summary.roi_quality !== undefined) {
             roiDefault = resultData.summary.roi_quality;
-            isManual = true;
         }
         if (resultData.summary.bg_quality !== undefined) {
             roniDefault = resultData.summary.bg_quality;
-            isManual = true;
         }
     }
 
-    // 2. Fallback to global settings if not in resultData
-    if (!isManual) {
-        try {
-            const settings = await idbGet('files', 'settings');
-            if (settings) {
-                roiDefault = settings.roi_quality || roiDefault;
-                roniDefault = settings.bg_quality || roniDefault;
-                isManual = settings.manual_mode || false;
-            }
-        } catch (e) {
-            console.warn('Failed to load global settings:', e);
-        }
-    }
-
-    // Update UI
+    // Update UI Sliders to match current image state
     roiQualitySlider.value = roiDefault;
     roniQualitySlider.value = roniDefault;
     roiQualityVal.textContent = roiDefault + '%';
     roniQualityVal.textContent = roniDefault + '%';
 
-    manualQualityToggle.checked = isManual;
-    if (isManual) {
-        qualityPanel.classList.remove('disabled');
-    } else {
-        qualityPanel.classList.add('disabled');
-    }
+    // The toggle starts OFF by default for every edit session.
+    // "OFF" means "Maintain Current Quality" (inheritance).
+    manualQualityToggle.checked = false;
+    qualityPanel.classList.add('disabled');
 }
 
 // ──────── Apply & Reprocess ──────────────────────────────────
@@ -639,21 +620,32 @@ applyBtn.addEventListener('click', async () => {
             skip_detection: true,
         };
 
-        const currentROI = parseInt(roiQualitySlider.value);
-        const currentBG = parseInt(roniQualitySlider.value);
-
+        // Quality Inheritance Logic:
+        // If Toggle is ON: Use slider values (override)
+        // If Toggle is OFF: Use whatever is already in resultData (maintain)
         if (manualQualityToggle.checked) {
-            maskSettings.roi_quality = currentROI;
-            maskSettings.bg_quality = currentBG;
+            maskSettings.roi_quality = parseInt(roiQualitySlider.value);
+            maskSettings.bg_quality = parseInt(roniQualitySlider.value);
+        } else if (resultData && resultData.summary) {
+            // Explicitly inherit current values so processing.php doesn't fall back to session defaults
+            if (resultData.summary.roi_quality !== undefined) {
+                maskSettings.roi_quality = resultData.summary.roi_quality;
+            }
+            if (resultData.summary.bg_quality !== undefined) {
+                maskSettings.bg_quality = resultData.summary.bg_quality;
+            }
         }
 
         await idbPut('files', `mask_${reuseRequestId}`, maskSettings);
 
-        // 4. Sync to global settings so fallbacks and subsequent edits retain these values
+        // 4. Sync to global settings for consistency in UI elsewhere
         const globalSettings = await idbGet('files', 'settings') || {};
-        globalSettings.roi_quality = currentROI;
-        globalSettings.bg_quality = currentBG;
-        globalSettings.manual_mode = manualQualityToggle.checked;
+        if (maskSettings.roi_quality !== undefined) globalSettings.roi_quality = maskSettings.roi_quality;
+        if (maskSettings.bg_quality !== undefined) globalSettings.bg_quality = maskSettings.bg_quality;
+        // Global manual_mode is only updated if the user explicitly used the toggle here
+        if (manualQualityToggle.checked) {
+            globalSettings.manual_mode = true;
+        }
         await idbPut('files', 'settings', globalSettings);
 
         // 5. Set as current request for processing.php
