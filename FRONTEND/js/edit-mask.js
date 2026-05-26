@@ -559,26 +559,48 @@ async function applyDetectionMask() {
 
 // ──────── Quality Defaults ───────────────────────────────────
 async function setQualityDefaults() {
-    try {
-        const res = await fetch(`${API_BASE}/api/v1/settings`);
-        const settings = await res.json();
+    // Default system values
+    let roiDefault = 90;
+    let roniDefault = 70;
+    let isManual = false;
 
-        //const estimatedQ = resultData.summary?.estimated_quality || 95;
-        //const roiOffset = settings.roi_quality_cap_offset || 10;
-        //const roniOffset = settings.roni_quality_cap_offset || 20;
+    // 1. Try to load from resultData (previous run of THIS image)
+    if (resultData && resultData.summary) {
+        if (resultData.summary.roi_quality !== undefined) {
+            roiDefault = resultData.summary.roi_quality;
+            isManual = true;
+        }
+        if (resultData.summary.bg_quality !== undefined) {
+            roniDefault = resultData.summary.bg_quality;
+            isManual = true;
+        }
+    }
 
-        // ImageMagick-aware defaults
-        //const roiDefault = Math.min(90, Math.max(1, estimatedQ - roiOffset));
-        //const roniDefault = Math.min(70, Math.max(1, estimatedQ - roniOffset));
-        const roiDefault = 90;
-        const roniDefault = 70;
+    // 2. Fallback to global settings if not in resultData
+    if (!isManual) {
+        try {
+            const settings = await idbGet('files', 'settings');
+            if (settings) {
+                roiDefault = settings.roi_quality || roiDefault;
+                roniDefault = settings.bg_quality || roniDefault;
+                isManual = settings.manual_mode || false;
+            }
+        } catch (e) {
+            console.warn('Failed to load global settings:', e);
+        }
+    }
 
-        roiQualitySlider.value = roiDefault;
-        roniQualitySlider.value = roniDefault;
-        roiQualityVal.textContent = roiDefault + '%';
-        roniQualityVal.textContent = roniDefault + '%';
-    } catch (err) {
-        console.warn('Failed to fetch quality settings:', err);
+    // Update UI
+    roiQualitySlider.value = roiDefault;
+    roniQualitySlider.value = roniDefault;
+    roiQualityVal.textContent = roiDefault + '%';
+    roniQualityVal.textContent = roniDefault + '%';
+
+    manualQualityToggle.checked = isManual;
+    if (isManual) {
+        qualityPanel.classList.remove('disabled');
+    } else {
+        qualityPanel.classList.add('disabled');
     }
 }
 
@@ -617,14 +639,24 @@ applyBtn.addEventListener('click', async () => {
             skip_detection: true,
         };
 
+        const currentROI = parseInt(roiQualitySlider.value);
+        const currentBG = parseInt(roniQualitySlider.value);
+
         if (manualQualityToggle.checked) {
-            maskSettings.roi_quality = parseInt(roiQualitySlider.value);
-            maskSettings.bg_quality = parseInt(roniQualitySlider.value);
+            maskSettings.roi_quality = currentROI;
+            maskSettings.bg_quality = currentBG;
         }
 
         await idbPut('files', `mask_${reuseRequestId}`, maskSettings);
 
-        // 4. Set as current request for processing.php
+        // 4. Sync to global settings so fallbacks and subsequent edits retain these values
+        const globalSettings = await idbGet('files', 'settings') || {};
+        globalSettings.roi_quality = currentROI;
+        globalSettings.bg_quality = currentBG;
+        globalSettings.manual_mode = manualQualityToggle.checked;
+        await idbPut('files', 'settings', globalSettings);
+
+        // 5. Set as current request for processing.php
         await idbPut('files', 'currentRequestId', reuseRequestId);
 
         // 5. Override existing batch entry (reset to queued)
